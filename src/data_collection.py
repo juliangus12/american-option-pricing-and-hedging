@@ -44,8 +44,10 @@ def get_dividends(prices: pd.DataFrame) -> pd.DataFrame:
 
 
 # ^IRX	13-week Treasury bill yield
-def get_t_rates(start: str, end: str, ticker: str = "^IRX"): 
-    pass
+def get_t_rates(start: str, end: str, ticker: str = "^IRX", interval: str = "1d"): 
+    rates = get_prices(ticker=ticker, start=start, end=end, interval=interval)
+
+    return rates
 
 def get_option_expirations(ticker: str) -> tuple[str, ...]:
     pass
@@ -70,3 +72,6 @@ if __name__ == "__main__":
 
     dividends = get_dividends(prices)
     print(dividends)
+
+    rates = get_t_rates(start=start, end=end)
+    print(rates.head())
