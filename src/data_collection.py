@@ -33,8 +33,14 @@ def get_prices(ticker: str, start:str, end:str, interval: str = "1d") -> pd.Data
     return data.reset_index()
 
 
-def get_dividends(ticker: str, start: str, end: str) -> pd.DataFrame:
-    pass 
+def get_dividends(prices: pd.DataFrame) -> pd.DataFrame:
+    
+    dividends = prices.loc[prices["Dividends"] > 0, ["Date", "Dividends"]].copy()
+
+    # we don't really care for the price dataframe index but we keep it incase 
+    # rename the old index to price index 
+    return dividends.reset_index(names="price_index")
+    
 
 
 # ^IRX	13-week Treasury bill yield
@@ -61,3 +67,6 @@ if __name__ == "__main__":
     print(prices.head())
     print("\n ------- \n")
     print(prices.columns.to_list())
+
+    dividends = get_dividends(prices)
+    print(dividends)
