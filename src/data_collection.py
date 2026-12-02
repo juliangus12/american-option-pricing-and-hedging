@@ -45,15 +45,31 @@ def get_dividends(prices: pd.DataFrame) -> pd.DataFrame:
 
 # ^IRX	13-week Treasury bill yield
 def get_t_rates(start: str, end: str, ticker: str = "^IRX", interval: str = "1d"): 
+    # columns are all annualized yield quotes in percentage units
     rates = get_prices(ticker=ticker, start=start, end=end, interval=interval)
 
     return rates
 
-def get_option_expirations(ticker: str) -> tuple[str, ...]:
-    pass
+
+def get_option_expirations(ticker: str) -> tuple[str, ...]: # returns tuple of many strings 
+    asset = yf.Ticker(ticker)
+
+    expirations = asset.options
+    print(expirations)
+    # tulple has no empty
+    if not expirations:
+        raise ValueError(f"Returned empty: found no expiration dates for options on {ticker}")
+
+    return expirations
 
 def save_data(data: pd.DataFrame, directory: Path, filename: str) -> None: 
-    pass 
+    directory.mkdir(parents=True, exist_ok=True)
+
+    filepath = directory / filename
+
+    data.to_csv(filepath, index=False)
+
+    print(f"Data saved to {filepath}")
 
 def main() -> None:
     pass 
@@ -75,3 +91,15 @@ if __name__ == "__main__":
 
     rates = get_t_rates(start=start, end=end)
     print(rates.head())
+
+    expirations = get_option_expirations("SPY")
+
+    print("\nAvailable option expirations:")
+    for expiration in expirations:
+        print(expiration)
+
+    # IMPORTANT!!!
+    # file with same path already exists to_csv() will ovewrite! 
+    save_data(data=prices, directory=RAW_DATA_DIR / "historical_prices", filename="SPY.csv")
+    save_data(data=dividends, directory= RAW_DATA_DIR / "dividends", filename="SPY_dividends.csv")
+    save_data(data=rates, directory=RAW_DATA_DIR / "treasury_rates", filename="t_rates.csv")
